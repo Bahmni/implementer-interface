@@ -19,6 +19,7 @@ import get from 'lodash/get';
 import map from 'lodash/map';
 import sortBy from 'lodash/sortBy';
 import { getNextPageUrl } from 'common/utils/paginationUtils';
+import { getAppSettingValue } from 'common/utils/appSetting';
 import formHelper from '../helpers/formHelper';
 import { fetchAllowedDomains } from '../helpers/hyperlinkValidationHelper';
 import { connect } from 'react-redux';
@@ -80,8 +81,7 @@ export class FormBuilderContainer extends Component {
   }
 
   getDefaultLocale() {
-    httpInterceptor
-      .get(`${formBuilderConstants.defaultLocaleUrl}`, 'text')
+    getAppSettingValue('default_locale', 'commons')
       .then((data) => {
         this.props.dispatch(setDefaultLocale(data));
         localStorage.setItem('openmrsDefaultLocale', data);

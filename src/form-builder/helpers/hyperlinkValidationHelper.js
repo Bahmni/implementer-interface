@@ -1,6 +1,5 @@
 import { validateHyperlink } from 'bahmni-form-controls';
-import { httpInterceptor } from 'common/utils/httpInterceptor';
-import { formBuilderConstants } from 'form-builder/constants';
+import { getAppSettingValue } from 'common/utils/appSetting';
 
 function collectHyperlinkUrls(controls, acc, visited = new Set()) {
   if (!controls) return acc;
@@ -25,8 +24,7 @@ export function validateFormHyperlinks(formJson, allowedDomains) {
 }
 
 export function fetchAllowedDomains() {
-  return httpInterceptor
-    .get(formBuilderConstants.allowedDomainsGPUrl, 'text')
+  return getAppSettingValue('bahmni.forms.hyperlink.allowedDomains', 'core')
     .then((data) => (data || '').split(',').map((d) => d.trim()).filter(Boolean))
     .catch(() => []);
 }
