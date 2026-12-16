@@ -9,17 +9,19 @@
 
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { Route, HashRouter, Switch } from 'react-router-dom';
+import { Route, HashRouter, Routes } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { createStore } from 'redux';
 import implementerInterface from 'common/reducers';
 import Dashboard from 'common/Dashboard';
+import RouteElement from 'common/RouteElement.jsx';
 import FormBuilderContainer from 'form-builder/components/FormBuilderContainer.jsx';
 import FormDetailContainer from 'form-builder/components/FormDetailContainer.jsx';
 import FormTranslationsContainer from 'form-builder/components/FormTranslationsContainer.jsx';
 import FormPrivilegesPreviewContainer from 'form-builder/components/FormPrivilegesPreviewContainer.jsx';
 import FormPrinterContainer from 'form-builder/components/FormPrinterContainer.jsx';
 import 'bahmni-form-controls';
+import 'reactjs-popup/dist/index.css';
 const store = createStore(implementerInterface);
 const routes = [
   {
@@ -66,14 +68,14 @@ const routes = [
 ReactDOM.render(
   <Provider store={store}>
     <HashRouter>
-        <Switch>{
-          routes.map((route, index) => <Route exact key={index} path={route.path}
-            render={
-              (routeProps) => React.createElement(route.component,
-                Object.assign({}, routeProps, { routes }))}
+        <Routes>{
+          routes.map((route) => <Route
+            element={<RouteElement route={route} routes={routes} />}
+            key={route.path}
+            path={route.path}
           />)
         }
-        </Switch>
+        </Routes>
     </HashRouter>
   </Provider>,
   document.getElementById('implementer-interface-main')

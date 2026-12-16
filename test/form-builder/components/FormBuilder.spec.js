@@ -937,6 +937,7 @@ describe('Import Multiple Forms', () => {
     newInstance.downloadErrorsFile([]);
 
     sinon.assert.calledOnce(saveAs);
+    saveAs.restore();
     sinon.assert.calledOnce(newInstance.hideLoader);
   });
 

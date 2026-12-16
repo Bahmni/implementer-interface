@@ -8,6 +8,7 @@
  */
 
 import React from 'react';
+import Popup from 'reactjs-popup';
 import { shallow, mount } from 'enzyme';
 import chaiEnzyme from 'chai-enzyme';
 import chai, { expect } from 'chai';
@@ -230,7 +231,7 @@ describe('FormDetails', () => {
         />
       </Provider>);
 
-    expect(wrapper.find('FormEventEditor').find('Popup').length).to.eq(1);
+    expect(wrapper.find('FormEventEditor').find(Popup).length).to.eq(1);
   });
 
   it('should render popup when formInitEvent is true', () => {
@@ -250,7 +251,7 @@ describe('FormDetails', () => {
         />
       </Provider>);
 
-    expect(wrapper.find('FormEventEditor').find('Popup').length).to.eq(1);
+    expect(wrapper.find('FormEventEditor').find(Popup).length).to.eq(1);
   });
 
   it('should render popup when formConditionsEvent is true', () => {
@@ -270,7 +271,7 @@ describe('FormDetails', () => {
         />
       </Provider>);
 
-    expect(wrapper.find('FormEventEditor').find('Popup').length).to.eq(1);
+    expect(wrapper.find('FormEventEditor').find(Popup).length).to.eq(1);
   });
 
   it('should not render popup when formInitEvent,formSaveEvent,formConditionsEvent are false',
@@ -290,7 +291,7 @@ describe('FormDetails', () => {
             }}
           />
         </Provider>);
-      expect(wrapper.find('FormEventEditor').find('Popup').length).to.eq(0);
+      expect(wrapper.find('FormEventEditor').find(Popup).length).to.eq(0);
     });
 
   it('should render script of onFormSave when formSaveEvent is true', () => {
@@ -314,7 +315,7 @@ describe('FormDetails', () => {
           }}
         />
       </Provider>);
-    expect(wrapper.find('FormEventEditor').find('Popup').find('default')
+    expect(wrapper.find('FormEventEditor').find(Popup).find('default')
       .prop('script')).to.eq(encodedScript);
   });
 
@@ -339,7 +340,7 @@ describe('FormDetails', () => {
           }}
         />
       </Provider>);
-    expect(wrapper.find('FormEventEditor').find('Popup').find('default')
+    expect(wrapper.find('FormEventEditor').find(Popup).find('default')
       .prop('script')).to.eq(encodedScript);
   });
 
@@ -365,13 +366,13 @@ describe('FormDetails', () => {
           }}
         />
       </Provider>);
-    expect(wrapper.find('FormEventEditor').find('Popup').find('default')
+    expect(wrapper.find('FormEventEditor').find(Popup).find('default')
       .prop('formDetails')).to.eq(formDetails);
-    expect(wrapper.find('FormEventEditor').find('Popup').find('default')
+    expect(wrapper.find('FormEventEditor').find(Popup).find('default')
       .prop('controlEvents')).to.eq(allObsControlEvents);
-    expect(wrapper.find('FormEventEditor').find('Popup').find('default')
+    expect(wrapper.find('FormEventEditor').find(Popup).find('default')
       .prop('script')).to.eq(undefined);
-    expect(wrapper.find('FormEventEditor').find('Popup').find('default')
+    expect(wrapper.find('FormEventEditor').find(Popup).find('default')
       .prop('updateAllScripts')).to.eq(wrapper.find('FormEventEditor').prop('updateAllScripts'));
   });
 
@@ -403,7 +404,7 @@ describe('FormDetails', () => {
           }}
         />
       </Provider>);
-    expect(wrapper.find('FormEventEditor').find('Popup').find('default')
+    expect(wrapper.find('FormEventEditor').find(Popup).find('default')
       .prop('script')).to.eq(encodedScript);
   });
 

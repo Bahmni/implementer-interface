@@ -1,0 +1,34 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at https://www.bahmni.org/license/mplv2hd.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+
+import React from 'react';
+import PropTypes from 'prop-types';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+
+// Adapts react-router v6 to the class containers, which still expect a v4-shaped `match` prop.
+// `match.path` is the route pattern (not the URL), because FormBuilderBreadcrumbs compares it
+// with `route.path` and `route.siblingPath`. `navigate` replaces `context.router.history.push`.
+const RouteElement = (props) => {
+  const { route, routes } = props;
+  const params = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const match = { params, path: route.path, url: location.pathname, isExact: true };
+  return React.createElement(route.component, { match, navigate, routes });
+};
+
+RouteElement.propTypes = {
+  route: PropTypes.shape({
+    component: PropTypes.oneOfType([PropTypes.func, PropTypes.object]).isRequired,
+    path: PropTypes.string.isRequired,
+  }).isRequired,
+  routes: PropTypes.array,
+};
+
+export default RouteElement;
