@@ -8,19 +8,34 @@
  */
 
 import React from 'react';
+import PropTypes from 'prop-types';
 import { mount } from 'enzyme';
 import chaiEnzyme from 'chai-enzyme';
 import chai, { expect } from 'chai';
 import { MemoryRouter, Route, Routes, useNavigationType } from 'react-router-dom';
 import RouteElement from 'common/RouteElement.jsx';
+import FormBuilderBreadcrumbs from 'form-builder/components/FormBuilderBreadcrumbs.jsx';
 
 chai.use(chaiEnzyme());
 
 describe('RouteElement', () => {
   const Target = () => <div className="target" data-nav={useNavigationType()}></div>;
-  const route = { component: Target, path: '/form-builder/:formUuid', title: 'Form Details' };
+  const Page = (props) => <FormBuilderBreadcrumbs match={props.match} routes={props.routes} />;
+  Page.propTypes = { match: PropTypes.object, routes: PropTypes.array };
+  const route = {
+    component: Target,
+    path: '/form-builder/:formUuid',
+    title: 'Form Details',
+    siblingPath: ['/form-builder/:formUuid/translate'],
+  };
   const otherRoute = { component: Target, path: '/form-builder', title: 'Form Builder' };
-  const routes = [otherRoute, route];
+  const translateRoute = {
+    component: Page,
+    path: '/form-builder/:formUuid/translate',
+    title: 'Form Translation',
+    siblingPath: ['/form-builder/:formUuid'],
+  };
+  const routes = [otherRoute, route, translateRoute];
 
   const mountAt = (url) => mount(
     <MemoryRouter initialEntries={[url]}>
@@ -94,5 +109,25 @@ describe('RouteElement', () => {
     wrapper.update();
 
     expect(wrapper.find('.target').prop('data-nav')).to.eql('REPLACE');
+  });
+
+  it('should keep match.path as the route pattern after navigating to a sibling route', () => {
+    const wrapper = mountAt('/form-builder/someUuid');
+
+    wrapper.find(Target).prop('navigate')('/form-builder/someUuid/translate');
+    wrapper.update();
+
+    const match = wrapper.find(Page).prop('match');
+    expect(match.path).to.eql('/form-builder/:formUuid/translate');
+    expect(match.params).to.eql({ formUuid: 'someUuid' });
+  });
+
+  it('should let the breadcrumbs skip sibling routes using the provided match.path', () => {
+    const wrapper = mountAt('/form-builder/someUuid/translate');
+
+    const crumbs = wrapper.find('.breadcrumbs');
+    expect(crumbs.find('a')).to.have.length(1);
+    expect(crumbs.find('a').text()).to.eql('Form Builder');
+    expect(crumbs.find('span').last().text()).to.eql('Form Translation');
   });
 });

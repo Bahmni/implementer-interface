@@ -31,23 +31,19 @@ import FormHelper from 'form-builder/helpers/formHelper';
 
 const routes = [
   {
-    exact: true,
     path: '/',
     title: 'Dashboard',
   },
   {
-    exact: true,
     path: '/form-builder',
     title: 'Form Builder',
   },
   {
-    exact: true,
     path: '/form-builder/:formUuid',
     title: 'Form Details',
     siblingPath: '/form-builder/:formUuid/translate',
   },
   {
-    exact: true,
     path: '/form-builder/:formUuid/translate',
     title: 'Form Translate',
     siblingPath: '/form-builder/:formUuid',

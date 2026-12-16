@@ -934,11 +934,14 @@ describe('Import Multiple Forms', () => {
   it('should call saveAs and hideLoader method', () => {
     sinon.stub(saveAs, 'saveAs').callsFake(() => {});
     newInstance.hideLoader = sinon.spy();
-    newInstance.downloadErrorsFile([]);
+    try {
+      newInstance.downloadErrorsFile([]);
 
-    sinon.assert.calledOnce(saveAs);
-    saveAs.restore();
-    sinon.assert.calledOnce(newInstance.hideLoader);
+      sinon.assert.calledOnce(saveAs);
+      sinon.assert.calledOnce(newInstance.hideLoader);
+    } finally {
+      saveAs.restore();
+    }
   });
 
   it('should call importFormJson for given formJsons', (done) => {

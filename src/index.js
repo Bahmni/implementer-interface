@@ -26,39 +26,33 @@ const store = createStore(implementerInterface);
 const routes = [
   {
     component: Dashboard,
-    exact: true,
     path: '/',
     title: 'Dashboard',
   },
   {
     component: FormBuilderContainer,
-    exact: true,
     path: '/form-builder',
     title: 'Form Builder',
   },
   {
     component: FormPrinterContainer,
-    exact: true,
     path: '/form-printer',
     title: 'Form Printer',
   },
   {
     component: FormDetailContainer,
-    exact: true,
     path: '/form-builder/:formUuid',
     title: 'Form Details',
     siblingPath: ['/form-builder/:formUuid/translate', '/form-builder/:formUuid/privilege'],
   },
   {
     component: FormTranslationsContainer,
-    exact: true,
     path: '/form-builder/:formUuid/translate',
     title: 'Form Translation',
     siblingPath: ['/form-builder/:formUuid', '/form-builder/:formUuid/privilege'],
   },
   {
     component: FormPrivilegesPreviewContainer,
-    exact: true,
     path: '/form-builder/:formUuid/privilege',
     title: 'Show Form Privileges',
     siblingPath: ['/form-builder/:formUuid'],

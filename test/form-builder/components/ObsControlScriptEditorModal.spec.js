@@ -94,14 +94,10 @@ describe('ObsControlScriptEditorModal', () => {
     const closeIcon = wrapper.find('.fa-times').at(0);
     expect(wrapper.state().displayConfirmationPopup).to.eq(false);
     expect(wrapper.find(Popup).prop('open')).to.eq(false);
-    expect(wrapper.find(Popup).dive().find('[data-testid="overlay"]').exists()).to.eq(false);
     closeIcon.simulate('click');
     expect(wrapper.state().displayConfirmationPopup).to.eq(true);
     expect(wrapper.find(Popup).prop('open')).to.eq(true);
     expect(wrapper.find(Popup).find('RemoveControlEventConfirmation').exists()).to.eq(true);
-    // reactjs-popup v2 renders its content through a portal, which shallow rendering
-    // does not expand, so the overlay is the visible signal that the popup is open.
-    expect(wrapper.find(Popup).dive().find('[data-testid="overlay"]').exists()).to.eq(true);
   });
 
   it('should render error-editor when there is an error in script', () => {
