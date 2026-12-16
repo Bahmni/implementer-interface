@@ -17,9 +17,12 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 const RouteElement = (props) => {
   const { route, routes } = props;
   const params = useParams();
-  const navigate = useNavigate();
+  const routerNavigate = useNavigate();
   const location = useLocation();
   const match = { params, path: route.path, url: location.pathname, isExact: true };
+  // v4's history.push ignored a push to the current path (e.g. saving a draft navigates to its
+  // own URL); v6 would add a duplicate history entry, so replace instead to keep Back working.
+  const navigate = (to) => routerNavigate(to, { replace: to === location.pathname });
   return React.createElement(route.component, { match, navigate, routes });
 };
 

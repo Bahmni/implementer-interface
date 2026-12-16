@@ -11,13 +11,13 @@ import React from 'react';
 import { mount } from 'enzyme';
 import chaiEnzyme from 'chai-enzyme';
 import chai, { expect } from 'chai';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useNavigationType } from 'react-router-dom';
 import RouteElement from 'common/RouteElement.jsx';
 
 chai.use(chaiEnzyme());
 
 describe('RouteElement', () => {
-  const Target = () => <div className="target"></div>;
+  const Target = () => <div className="target" data-nav={useNavigationType()}></div>;
   const route = { component: Target, path: '/form-builder/:formUuid', title: 'Form Details' };
   const otherRoute = { component: Target, path: '/form-builder', title: 'Form Builder' };
   const routes = [otherRoute, route];
@@ -76,5 +76,23 @@ describe('RouteElement', () => {
     const target = wrapper.find(Target);
     expect(target.prop('match').params).to.eql({ formUuid: 'newUuid' });
     expect(target.prop('match').url).to.eql('/form-builder/newUuid');
+  });
+
+  it('should push a history entry when navigating to a different URL', () => {
+    const wrapper = mountAt('/form-builder/someUuid');
+
+    wrapper.find(Target).prop('navigate')('/form-builder/newUuid');
+    wrapper.update();
+
+    expect(wrapper.find('.target').prop('data-nav')).to.eql('PUSH');
+  });
+
+  it('should replace the history entry when navigating to the current URL', () => {
+    const wrapper = mountAt('/form-builder/someUuid');
+
+    wrapper.find(Target).prop('navigate')('/form-builder/someUuid');
+    wrapper.update();
+
+    expect(wrapper.find('.target').prop('data-nav')).to.eql('REPLACE');
   });
 });
