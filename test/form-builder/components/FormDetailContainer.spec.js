@@ -719,9 +719,11 @@ describe('FormDetailContainer', () => {
           .onSecondCall().returns(Promise
           .resolve('[{"display" :"some name to display", "locale": "en"}]'))
           .onThirdCall(1).returns(Promise.resolve({}));
+      const navigate = sinon.spy();
       const wrapper = shallow(
         <FormDetailContainer
           {...defaultProps}
+          navigate={navigate}
         />
       );
       wrapper.setState({ httpReceived: true });
@@ -735,6 +737,7 @@ describe('FormDetailContainer', () => {
       publishButton.simulate('click');
       setTimeout(() => {
         sinon.assert.callCount(httpInterceptor.post, 4);
+        sinon.assert.calledWith(navigate, `/form-builder/${formData.uuid}`);
         const formNameTranslations = {
           form: { name: wrapper.state().originalFormName, uuid: 'FID' },
           value: '',

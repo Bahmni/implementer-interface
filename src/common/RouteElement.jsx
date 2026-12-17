@@ -22,7 +22,9 @@ const RouteElement = (props) => {
   const match = { params, path: route.path, url: location.pathname, isExact: true };
   // v4's history.push ignored a push to the current path (e.g. saving a draft navigates to its
   // own URL); v6 would add a duplicate history entry, so replace instead to keep Back working.
-  const navigate = (to) => routerNavigate(to, { replace: to === location.pathname });
+  // v4 compared the full path, so the query string and hash count as part of the "same" path.
+  const currentPath = location.pathname + location.search + location.hash;
+  const navigate = (to) => routerNavigate(to, { replace: to === currentPath });
   return React.createElement(route.component, { match, navigate, routes });
 };
 
@@ -31,7 +33,7 @@ RouteElement.propTypes = {
     component: PropTypes.oneOfType([PropTypes.func, PropTypes.object]).isRequired,
     path: PropTypes.string.isRequired,
   }).isRequired,
-  routes: PropTypes.array,
+  routes: PropTypes.arrayOf(PropTypes.object).isRequired,
 };
 
 export default RouteElement;

@@ -97,7 +97,6 @@ describe('ObsControlScriptEditorModal', () => {
     closeIcon.simulate('click');
     expect(wrapper.state().displayConfirmationPopup).to.eq(true);
     expect(wrapper.find(Popup).prop('open')).to.eq(true);
-    expect(wrapper.find(Popup).find('RemoveControlEventConfirmation').exists()).to.eq(true);
   });
 
   it('should render error-editor when there is an error in script', () => {

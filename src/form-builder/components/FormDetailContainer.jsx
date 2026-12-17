@@ -771,7 +771,7 @@ FormDetailContainer.propTypes = {
     isExact: PropTypes.bool.isRequired,
     params: PropTypes.object,
   }),
-  navigate: PropTypes.func,
+  navigate: PropTypes.func.isRequired,
   routes: PropTypes.array,
   translations: PropTypes.object,
 };

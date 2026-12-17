@@ -111,6 +111,24 @@ describe('RouteElement', () => {
     expect(wrapper.find('.target').prop('data-nav')).to.eql('REPLACE');
   });
 
+  it('should replace the history entry for the current URL with a query and hash', () => {
+    const wrapper = mountAt('/form-builder/someUuid?tab=1#section');
+
+    wrapper.find(Target).prop('navigate')('/form-builder/someUuid?tab=1#section');
+    wrapper.update();
+
+    expect(wrapper.find('.target').prop('data-nav')).to.eql('REPLACE');
+  });
+
+  it('should push a history entry when only the query differs from the current URL', () => {
+    const wrapper = mountAt('/form-builder/someUuid');
+
+    wrapper.find(Target).prop('navigate')('/form-builder/someUuid?tab=1');
+    wrapper.update();
+
+    expect(wrapper.find('.target').prop('data-nav')).to.eql('PUSH');
+  });
+
   it('should keep match.path as the route pattern after navigating to a sibling route', () => {
     const wrapper = mountAt('/form-builder/someUuid');
 
