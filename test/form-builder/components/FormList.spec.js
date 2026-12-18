@@ -18,6 +18,7 @@ import { formBuilderConstants } from '../../../src/form-builder/constants';
 import { commonConstants } from '../../../src/common/constants';
 import { UrlHelper } from '../../../src/form-builder/helpers/UrlHelper';
 import { MemoryRouter } from 'react-router-dom';
+import { saveAs } from 'file-saver';
 
 chai.use(chaiEnzyme());
 
@@ -54,6 +55,11 @@ describe('FormList', () => {
       uuid: 'someUuid-3',
     },
   ];
+
+  afterEach(() => {
+    [httpInterceptor.get, JSON.stringify, saveAs.saveAs]
+      .forEach((fn) => fn.restore && fn.restore());
+  });
 
   function getItem(row, column) {
     return wrapper.find('table').find('tbody').find('tr').at(row).find('td').at(column);
@@ -95,12 +101,15 @@ describe('FormList', () => {
     expect(getItem(0, 5).find('.translate-icon').prop('hidden')).to.eql(true);
     expect(getItem(1, 5).find('.translate-icon').prop('hidden')).to.eql(false);
     expect(getItem(2, 5).find('.translate-icon').prop('hidden')).to.eql(false);
-    expect(getLinkAt(0).props().to).to.deep.eql({ pathname: 'form-builder/someUuid-1' });
-    expect(getLinkAt(1).props().to).to.deep.eql({ pathname: 'form-builder/someUuid-1/translate' });
-    expect(getLinkAt(3).props().to).to.deep.eql({ pathname: 'form-builder/someUuid-2' });
-    expect(getLinkAt(4).props().to).to.deep.eql({ pathname: 'form-builder/someUuid-2/translate' });
-    expect(getLinkAt(6).props().to).to.deep.eql({ pathname: 'form-builder/someUuid-3' });
-    expect(getLinkAt(7).props().to).to.deep.eql({ pathname: 'form-builder/someUuid-3/translate' });
+    expect(getLinkAt(0).props().to).to.deep.eql({ pathname: '/form-builder/someUuid-1' });
+    expect(getLinkAt(1).props().to).to.deep.eql({ pathname: '/form-builder/someUuid-1/translate' });
+    expect(getLinkAt(2).props().to).to.deep.eql({ pathname: '/form-builder/someUuid-1/privilege' });
+    expect(getLinkAt(3).props().to).to.deep.eql({ pathname: '/form-builder/someUuid-2' });
+    expect(getLinkAt(4).props().to).to.deep.eql({ pathname: '/form-builder/someUuid-2/translate' });
+    expect(getLinkAt(5).props().to).to.deep.eql({ pathname: '/form-builder/someUuid-2/privilege' });
+    expect(getLinkAt(6).props().to).to.deep.eql({ pathname: '/form-builder/someUuid-3' });
+    expect(getLinkAt(7).props().to).to.deep.eql({ pathname: '/form-builder/someUuid-3/translate' });
+    expect(getLinkAt(8).props().to).to.deep.eql({ pathname: '/form-builder/someUuid-3/privilege' });
   });
 
   it('should not display table if there is no data', () => {
@@ -127,6 +136,7 @@ describe('FormList', () => {
       .onSecondCall(1).returns(Promise.resolve([]))
       .onThirdCall().returns(Promise.resolve(privileges));
     const stringifySpy = sinon.spy(JSON, 'stringify');
+    const saveAsStub = sinon.stub(saveAs, 'saveAs');
 
     wrapper = shallow(<FormList data={data} />);
     const exportElement = getItem(0, 5).find('a[title="Export Form"]');
@@ -145,15 +155,17 @@ describe('FormList', () => {
         getStub.withArgs(translationUrl),
         getStub.withArgs(privilegesUrl)
       );
-      // JSON.stringify is called on the payload just before it's handed to fileDownload,
+      // JSON.stringify is called on the payload just before it's wrapped in a Blob for saveAs,
       // so inspecting that call's argument verifies the actual downloaded content
       // (rather than just that the privileges endpoint was called).
       const stringifyCall = stringifySpy.getCalls()
         .find((call) => call.args[0] && call.args[0].formJson);
       expect(stringifyCall).not.to.eql(undefined);
       expect(stringifyCall.args[0].formJson.privileges).to.deep.eql(privileges);
-      getStub.restore();
-      stringifySpy.restore();
+      sinon.assert.calledOnce(saveAsStub);
+      expect(saveAsStub.firstCall.args[0]).to.be.an.instanceof(Blob);
+      expect(saveAsStub.firstCall.args[0].type).to.eql('application/json');
+      expect(saveAsStub.firstCall.args[1]).to.eql('Vitals_1.1.json');
       done();
     }, 500);
   });
@@ -166,6 +178,7 @@ describe('FormList', () => {
         .onSecondCall(1).returns(Promise.resolve([]))
         .onThirdCall().returns(Promise.reject(new Error('privileges fetch failed')));
       const stringifySpy = sinon.spy(JSON, 'stringify');
+      const saveAsStub = sinon.stub(saveAs, 'saveAs');
 
       wrapper = shallow(<FormList data={data} />);
       const messageSpy = sinon.spy(wrapper.instance(), 'setMessage');
@@ -178,8 +191,7 @@ describe('FormList', () => {
         const stringifyCall = stringifySpy.getCalls()
           .find((call) => call.args[0] && call.args[0].formJson);
         expect(stringifyCall).to.eql(undefined);
-        getStub.restore();
-        stringifySpy.restore();
+        sinon.assert.notCalled(saveAsStub);
         done();
       }, 500);
     });

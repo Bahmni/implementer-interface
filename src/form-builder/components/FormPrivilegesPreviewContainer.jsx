@@ -8,7 +8,6 @@
  */
 
 import React from 'react';
-import Popup from 'reactjs-popup';
 import { render } from 'react-dom';
 import { Component } from 'react';
 import PropTypes from 'prop-types';

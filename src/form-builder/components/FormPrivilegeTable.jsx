@@ -8,7 +8,6 @@
  */
 
 import React from 'react';
-import Popup from 'reactjs-popup';
 import { render } from 'react-dom';
 import { Component } from 'react';
 import PropTypes from 'prop-types';
@@ -411,9 +410,6 @@ export default class FormPrivilegeTable extends Component {
 FormPrivilegeTable.propTypes = {
   formPrivileges: PropTypes.array,
   formId: PropTypes.number,
-};
-FormPrivilegeTable.contextTypes = {
-  router: PropTypes.object.isRequired,
 };
 function mapStateToProps(state) {
   return {
