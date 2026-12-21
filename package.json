@@ -99,7 +99,8 @@
     "react-router-dom": "6.3.0",
     "reactjs-popup": "^2.0.6",
     "redux": "^4.0.5",
-    "whatwg-fetch": "^1.0.0"
+    "whatwg-fetch": "^1.0.0",
+    "html-entities": "^2.6.0"
   },
   "resolutions": {
     "**/**/lodash": "^4.17.12",
