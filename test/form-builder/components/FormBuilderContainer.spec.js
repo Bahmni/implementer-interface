@@ -159,9 +159,9 @@ describe('FormBuilderContainer pagination', () => {
     });
 
     it('should set the default locale and stop loading', () => {
-      getStub.withArgs(formBuilderConstants.defaultLocaleUrl, 'text')
-        .returns(Promise.resolve('fr'));
-      const container = mountWithNavigate();
+      getStub.withArgs(`${formBuilderConstants.appSettingsUrl}?module=commons`)
+        .returns(Promise.resolve([{ property: 'default_locale', value: 'fr' }]));
+      const container = mountWithContext({});
 
       container.getDefaultLocale();
 
@@ -173,7 +173,7 @@ describe('FormBuilderContainer pagination', () => {
     });
 
     it('should show an error when the default locale cannot be fetched', () => {
-      getStub.withArgs(formBuilderConstants.defaultLocaleUrl, 'text')
+      getStub.withArgs(`${formBuilderConstants.appSettingsUrl}?module=commons`)
         .returns(Promise.reject(new Error('locale failed')));
       const container = mountWithNavigate();
       container.getDefaultLocale();

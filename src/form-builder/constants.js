@@ -24,7 +24,7 @@ export const formBuilderConstants = {
   formUrl: '/openmrs/ws/rest/v1/form',
   supportedObsDataTypes: 'Boolean,Text,Numeric,Coded,Date,DateTime,Complex',
   supportedObsGroupDataTypes: 'N/A',
-  defaultLocaleUrl: '/openmrs/ws/rest/v1/bahmnicore/sql/globalproperty?property=default_locale',
+  appSettingsUrl: '/openmrs/ws/rest/v1/bahmni/app/setting',
   allowedLocalesUrl: '/bahmni_config/openmrs/apps/home/locale_languages.json',
   translationsUrl: '/openmrs/ws/rest/v1/bahmniie/form/translations',
   formTranslationUrl: '/openmrs/ws/rest/v1/bahmniie/form/translate',
@@ -40,6 +40,5 @@ export const formBuilderConstants = {
   dataLimit: 9999,
   formDefinitionVersion: 2.0,
   hyperlinkUrlProperty: 'hyperlinkUrl',
-  allowedDomainsGPUrl: '/openmrs/ws/rest/v1/bahmnicore/sql/globalproperty?property=bahmni.forms.hyperlink.allowedDomains',
 
 };

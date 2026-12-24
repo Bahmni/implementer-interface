@@ -119,14 +119,18 @@ describe('hyperlinkValidationHelper', () => {
     });
 
     it('returns parsed domain list on successful fetch', () => {
-      sinon.stub(httpInterceptor, 'get').returns(Promise.resolve('who.int, usda.gov'));
+      sinon.stub(httpInterceptor, 'get').returns(Promise.resolve([
+        { property: 'bahmni.forms.hyperlink.allowedDomains', value: 'who.int, usda.gov' },
+      ]));
       return fetchAllowedDomains().then((domains) => {
         expect(domains).to.eql(['who.int', 'usda.gov']);
       });
     });
 
     it('filters out empty strings from domain list', () => {
-      sinon.stub(httpInterceptor, 'get').returns(Promise.resolve('who.int,,usda.gov,'));
+      sinon.stub(httpInterceptor, 'get').returns(Promise.resolve([
+        { property: 'bahmni.forms.hyperlink.allowedDomains', value: 'who.int,,usda.gov,' },
+      ]));
       return fetchAllowedDomains().then((domains) => {
         expect(domains).to.eql(['who.int', 'usda.gov']);
       });
