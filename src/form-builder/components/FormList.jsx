@@ -17,7 +17,7 @@ import { dateUtils } from 'common/utils/dateUtils';
 import { Link } from 'react-router-dom';
 import { httpInterceptor } from '../../common/utils/httpInterceptor';
 import { formBuilderConstants } from '../constants';
-import fileDownload from 'react-file-download';
+import { saveAs } from 'file-saver';
 import NotificationContainer from 'common/Notification';
 import { commonConstants } from '../../common/constants';
 import { getFormPrivilegesFromUuid } from '../../common/apis/formPrivilegesApi';
@@ -121,7 +121,8 @@ export default class FormList extends Component {
               formJson: Object.assign({}, formJson, { privileges }),
               translations,
             };
-            fileDownload(JSON.stringify(formData), `${fileName}.json`);
+            const blob = new Blob([JSON.stringify(formData)], { type: 'application/json' });
+            saveAs(blob, `${fileName}.json`);
             this.setMessage('Export Successfully', commonConstants.responseType.success);
           })
           .catch(() => {
@@ -136,13 +137,13 @@ export default class FormList extends Component {
   _editOrReuseIcon(rowItem) {
     if (rowItem.published) {
       return (
-        <Link to={{ pathname: `form-builder/${rowItem.uuid}` }}>
+        <Link to={{ pathname: `/form-builder/${rowItem.uuid}` }}>
           <i className="fa fa-eye" title="View Form"></i>
         </Link>
       );
     }
     return (
-      <Link to={{ pathname: `form-builder/${rowItem.uuid}` }}>
+      <Link to={{ pathname: `/form-builder/${rowItem.uuid}` }}>
         <i className="fa fa-pencil" title="Edit Form"></i>
       </Link>
     );
@@ -150,14 +151,14 @@ export default class FormList extends Component {
 
   _translateIcon(rowItem) {
     return (
-      <Link to={{ pathname: `form-builder/${rowItem.uuid}/translate` }} >
+      <Link to={{ pathname: `/form-builder/${rowItem.uuid}/translate` }} >
         <i className="fa fa-language" title="Translate Form" />
       </Link>
     );
   }
   _privilegesIcon(rowItem) {
     return (
-        <Link to={{ pathname: `form-builder/${rowItem.uuid}/privilege` }} >
+        <Link to={{ pathname: `/form-builder/${rowItem.uuid}/privilege` }} >
           <i className="fa fa-users" title="Form Privileges" />
         </Link>
     );

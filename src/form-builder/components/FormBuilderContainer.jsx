@@ -127,7 +127,7 @@ export class FormBuilderContainer extends Component {
         .post(formBuilderConstants.formUrl, form)
         .then((response) => {
           const uuid = response.uuid;
-          this.context.router.history.push(`/form-builder/${uuid}`);
+          this.props.navigate(`/form-builder/${uuid}`);
         })
         .catch((error) => this.showErrors(error));
     } else {
@@ -192,10 +192,6 @@ export class FormBuilderContainer extends Component {
   }
 }
 
-FormBuilderContainer.contextTypes = {
-  router: PropTypes.object.isRequired,
-};
-
 FormBuilderContainer.propTypes = {
   dispatch: PropTypes.func,
   match: PropTypes.shape({
@@ -204,6 +200,7 @@ FormBuilderContainer.propTypes = {
     isExact: PropTypes.bool.isRequired,
     params: PropTypes.object,
   }),
+  navigate: PropTypes.func.isRequired,
   routes: PropTypes.array,
 };
 

@@ -27,8 +27,8 @@ describe('FormBuilderContainer pagination', () => {
   let wrapper;
 
   const mountContainer = () => {
-    wrapper = shallow(<FormBuilderContainer dispatch={() => {}} />,
-      { disableLifecycleMethods: true, context: { router: {} } });
+    wrapper = shallow(<FormBuilderContainer dispatch={() => {}} navigate={() => {}} />,
+      { disableLifecycleMethods: true });
     return wrapper.instance();
   };
 
@@ -140,10 +140,10 @@ describe('FormBuilderContainer pagination', () => {
   describe('other actions', () => {
     let dispatch;
 
-    const mountWithContext = (context) => {
+    const mountWithNavigate = (navigate = () => {}) => {
       dispatch = sinon.spy();
-      wrapper = shallow(<FormBuilderContainer dispatch={dispatch} />,
-        { disableLifecycleMethods: true, context: { router: context } });
+      wrapper = shallow(<FormBuilderContainer dispatch={dispatch} navigate={navigate} />,
+        { disableLifecycleMethods: true });
       return wrapper.instance();
     };
 
@@ -175,7 +175,7 @@ describe('FormBuilderContainer pagination', () => {
     it('should show an error when the default locale cannot be fetched', () => {
       getStub.withArgs(`${formBuilderConstants.appSettingsUrl}?module=commons`)
         .returns(Promise.reject(new Error('locale failed')));
-      const container = mountWithContext({});
+      const container = mountWithNavigate();
       container.getDefaultLocale();
 
       return new Promise((resolve) => setTimeout(resolve, 0)).then(() => {
@@ -185,27 +185,27 @@ describe('FormBuilderContainer pagination', () => {
     });
 
     it('should show validation errors as error notification', () => {
-      mountWithContext({}).onValidationError('invalid file');
+      mountWithNavigate().onValidationError('invalid file');
       expect(wrapper.state('notification')).to.eql(
         { message: 'invalid file', type: commonConstants.responseType.error });
     });
 
     it('should reject an invalid form name without posting', () => {
       const postStub = sinon.stub(httpInterceptor, 'post');
-      mountWithContext({}).saveForm({ name: ' bad name' });
+      mountWithNavigate().saveForm({ name: ' bad name' });
       expect(postStub.called).to.eql(false);
       expect(wrapper.state('notification').type).to.eql(commonConstants.responseType.error);
       postStub.restore();
     });
 
     it('should navigate to the new form after it is saved', () => {
-      const push = sinon.spy();
+      const navigate = sinon.spy();
       const postStub = sinon.stub(httpInterceptor, 'post')
         .returns(Promise.resolve({ uuid: 'newUuid' }));
-      mountWithContext({ history: { push } }).saveForm({ name: 'goodName' });
+      mountWithNavigate(navigate).saveForm({ name: 'goodName' });
 
       return new Promise((resolve) => setTimeout(resolve, 0)).then(() => {
-        expect(push.calledWith('/form-builder/newUuid')).to.eql(true);
+        expect(navigate.calledWith('/form-builder/newUuid')).to.eql(true);
         postStub.restore();
       });
     });
@@ -213,7 +213,7 @@ describe('FormBuilderContainer pagination', () => {
     it('should show an error when saving the form fails', () => {
       const postStub = sinon.stub(httpInterceptor, 'post')
         .returns(Promise.reject(new Error('save failed')));
-      mountWithContext({}).saveForm({ name: 'goodName' });
+      mountWithNavigate().saveForm({ name: 'goodName' });
 
       return new Promise((resolve) => setTimeout(resolve, 0)).then(() => {
         expect(wrapper.state('notification').message).to.eql('save failed');
@@ -222,7 +222,7 @@ describe('FormBuilderContainer pagination', () => {
     });
 
     it('should render the form builder with the loaded data', () => {
-      mountWithContext({});
+      mountWithNavigate();
       wrapper.setState({ data: [form('a')], loading: false });
       expect(wrapper.find('Connect').length + wrapper.find('FormBuilder').length)
         .to.be.greaterThan(0);

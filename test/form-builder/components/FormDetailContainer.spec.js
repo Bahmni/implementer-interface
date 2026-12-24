@@ -8,6 +8,7 @@
  */
 
 import React from 'react';
+import Popup from 'reactjs-popup';
 import { mount, shallow } from 'enzyme';
 import chaiEnzyme from 'chai-enzyme';
 import chai, { expect } from 'chai';
@@ -30,23 +31,19 @@ import FormHelper from 'form-builder/helpers/formHelper';
 
 const routes = [
   {
-    exact: true,
     path: '/',
     title: 'Dashboard',
   },
   {
-    exact: true,
     path: '/form-builder',
     title: 'Form Builder',
   },
   {
-    exact: true,
     path: '/form-builder/:formUuid',
     title: 'Form Details',
     siblingPath: '/form-builder/:formUuid/translate',
   },
   {
-    exact: true,
     path: '/form-builder/:formUuid/translate',
     title: 'Form Translate',
     siblingPath: '/form-builder/:formUuid',
@@ -88,8 +85,9 @@ describe('FormDetailContainer', () => {
         formUuid: 'FID',
       },
     },
+    navigate: () => {},
   };
-  const context = { router: {}, store: getStore() };
+  const context = { store: getStore() };
 
   const control = () => (<div></div>);
 
@@ -241,14 +239,7 @@ describe('FormDetailContainer', () => {
     const wrapper = shallow(
             <FormDetailContainer
               {...defaultProps}
-            />, {
-              context: {
-                router: {
-                  push() {
-                  },
-                },
-              },
-            }
+            />
         );
     wrapper.setState({ formData, httpReceived: true });
     const formJsonData = {
@@ -672,10 +663,12 @@ describe('FormDetailContainer', () => {
           .resolve('[{"display" :"some name to display", "locale": "en"}]'))
           .onCall(2).returns(Promise.resolve({}))
           .onCall(3).returns(Promise.resolve(updatedForm));
+      const navigate = sinon.spy();
       const wrapper = shallow(
         <FormDetailContainer
           {...defaultProps}
-        />, { context: { router: { history: { push() {} } } } }
+          navigate={navigate}
+        />
       );
       wrapper.setState({ httpReceived: true });
       sinon.stub(wrapper.instance(), 'getFormJson').callsFake(() => formJson);
@@ -689,6 +682,7 @@ describe('FormDetailContainer', () => {
       publishButton.simulate('click');
       setTimeout(() => {
         sinon.assert.callCount(httpInterceptor.post, 5);
+        sinon.assert.calledWith(navigate, `/form-builder/${formData.uuid}`);
         const formNameTranslations = {
           form: { name: wrapper.state().originalFormName, uuid: 'FID' },
           value: '',
@@ -725,10 +719,12 @@ describe('FormDetailContainer', () => {
           .onSecondCall().returns(Promise
           .resolve('[{"display" :"some name to display", "locale": "en"}]'))
           .onThirdCall(1).returns(Promise.resolve({}));
+      const navigate = sinon.spy();
       const wrapper = shallow(
         <FormDetailContainer
           {...defaultProps}
-        />, { context: { router: { history: { push() {} } } } }
+          navigate={navigate}
+        />
       );
       wrapper.setState({ httpReceived: true });
       sinon.stub(wrapper.instance(), 'getFormJson').callsFake(() => formJson);
@@ -741,6 +737,7 @@ describe('FormDetailContainer', () => {
       publishButton.simulate('click');
       setTimeout(() => {
         sinon.assert.callCount(httpInterceptor.post, 4);
+        sinon.assert.calledWith(navigate, `/form-builder/${formData.uuid}`);
         const formNameTranslations = {
           form: { name: wrapper.state().originalFormName, uuid: 'FID' },
           value: '',
@@ -911,7 +908,7 @@ describe('FormDetailContainer', () => {
       );
       wrapper.setState({ formData: publishedFormData });
 
-      const popup = wrapper.find('Popup');
+      const popup = wrapper.find(Popup);
 
       setTimeout(() => {
         expect(popup.prop('open')).to.equal(false);
@@ -955,14 +952,7 @@ describe('FormDetailContainer', () => {
       const wrapper = shallow(
         <FormDetailContainer
           {...defaultProps}
-        />, {
-          context: {
-            router: {
-              push() {
-              },
-            },
-          },
-        }
+        />
       );
       wrapper.setState({ formData, httpReceived: true });
       const formJsonData = {

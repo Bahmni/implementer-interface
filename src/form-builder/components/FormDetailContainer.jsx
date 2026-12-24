@@ -285,7 +285,7 @@ export class FormDetailContainer extends Component {
 
   setFormData(response) {
     const updatedUuid = response.form.uuid;
-    this.context.router.history.push(`/form-builder/${updatedUuid}`);
+    this.props.navigate(`/form-builder/${updatedUuid}`);
     const successNotification = {
       message: commonConstants.saveSuccessMessage,
       type: commonConstants.responseType.success,
@@ -534,7 +534,7 @@ export class FormDetailContainer extends Component {
       .post(formBuilderConstants.bahmniFormResourceUrl, formJson)
       .then((response) => {
         const updatedUuid = response.form.uuid;
-        this.context.router.history.push(`/form-builder/${updatedUuid}`);
+        this.props.navigate(`/form-builder/${updatedUuid}`);
         const successNotification = {
           message: commonConstants.saveSuccessMessage,
           type: commonConstants.responseType.success,
@@ -771,12 +771,9 @@ FormDetailContainer.propTypes = {
     isExact: PropTypes.bool.isRequired,
     params: PropTypes.object,
   }),
+  navigate: PropTypes.func.isRequired,
   routes: PropTypes.array,
   translations: PropTypes.object,
-};
-
-FormDetailContainer.contextTypes = {
-  router: PropTypes.object.isRequired,
 };
 
 function mapStateToProps(state) {
